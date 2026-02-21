@@ -1,0 +1,11 @@
+flask==3.0.3
+flask-cors==4.0.1
+anthropic==0.34.2
+openai>=1.30.0
+google-genai>=1.0.0
+earthengine-api==0.1.413
+requests==2.32.3
+python-dotenv==1.0.1
+reportlab==4.2.2
+redis==5.0.8
+gunicorn==22.0.0
