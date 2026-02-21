@@ -1,16 +1,22 @@
 {
-  "name": "terralink-frontend",
+  "name": "solarisq-frontend",
   "version": "3.0.0",
   "private": true,
   "type": "module",
   "dependencies": {
+    "@react-spring/web": "^10.0.3",
     "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
+    "framer-motion": "^12.34.3",
     "lucide-react": "^0.400.0",
+    "mapbox-gl": "^3.18.1",
     "maplibre-gl": "^4.5.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-map-gl": "^7.1.7",
-    "recharts": "^2.12.7"
+    "recharts": "^2.12.7",
+    "sonner": "^2.0.7",
+    "use-sound": "^5.0.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",

@@ -3,29 +3,46 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1a7a3a" />
-    <meta name="description" content="TerraLink v3.0 — From satellite score to investor-ready project in 60 seconds" />
-    <title>TerraLink v3.0 — Renewable Energy Site Intelligence</title>
+    <meta name="theme-color" content="#040812" />
+    <meta name="description" content="SolarisQ v4.0 — From satellite score to investor-ready project in 60 seconds. 10-agent AI pipeline with Framer Motion, cmdk, and real-time streaming." />
+    <meta name="color-scheme" content="dark" />
+    <title>SolarisQ v4.0 — Renewable Energy Site Intelligence</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link href="https://unpkg.com/maplibre-gl@4.5.2/dist/maplibre-gl.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://api.mapbox.com/mapbox-gl-js/v3.3.0/mapbox-gl.css" rel="stylesheet" />
     <style>
       * { box-sizing: border-box; }
       body {
         margin: 0;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        background: #0a0f0d;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: #040812;
         color: #f0fdf4;
         overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
       }
-      ::-webkit-scrollbar { width: 6px; }
-      ::-webkit-scrollbar-track { background: #111; }
-      ::-webkit-scrollbar-thumb { background: #1a7a3a; border-radius: 3px; }
+      ::-webkit-scrollbar { width: 5px; height: 5px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.25); border-radius: 3px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(52, 211, 153, 0.45); }
+
+      /* Mapbox popup override */
+      .mapboxgl-popup-content,
+      .solarisq-popup .mapboxgl-popup-content {
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        border-radius: 12px !important;
+      }
+      .mapboxgl-popup-tip,
+      .solarisq-popup .mapboxgl-popup-tip {
+        display: none !important;
+      }
     </style>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run TerraLink.</noscript>
+    <noscript>You need to enable JavaScript to run SolarisQ.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

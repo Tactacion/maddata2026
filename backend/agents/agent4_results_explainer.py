@@ -1,18 +1,34 @@
-"""Agent 4 — Results Explainer: generates NL insights for each scored site."""
+"""Agent 4 — Results Explainer: generates NL insights via OpenRouter / Gemini."""
 import os
-try:
-    from google import genai as _genai_mod
-    _genai_client = _genai_mod.Client(api_key=os.getenv("GOOGLE_API_KEY", "dummy"))
-except Exception:
-    _genai_client = None
+
+# ── AI Client: prefer OpenRouter, fallback to Gemini ─────────────────────────
+_openrouter_client = None
+_genai_client = None
+
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
+
+if OPENROUTER_API_KEY and not OPENROUTER_API_KEY.startswith("your_"):
+    try:
+        from openai import OpenAI
+        _openrouter_client = OpenAI(
+            base_url="https://openrouter.ai/api/v1",
+            api_key=OPENROUTER_API_KEY,
+        )
+    except Exception:
+        _openrouter_client = None
+
+if GOOGLE_API_KEY and not GOOGLE_API_KEY.startswith("your_"):
+    try:
+        from google import genai as _genai_mod
+        _genai_client = _genai_mod.Client(api_key=GOOGLE_API_KEY)
+    except Exception:
+        _genai_client = None
 
 
 def explain_site(site: dict, energy_type: str = "solar") -> str:
     """Generate a natural language explanation for a site's scores."""
-    try:
-        if not _genai_client:
-            return _fallback_explanation(site, energy_type)
-        prompt = f"""You are a renewable energy site analyst. Write a 2-3 sentence analysis of this {energy_type} site.
+    prompt = f"""You are a renewable energy site analyst. Write a 2-3 sentence analysis of this {energy_type} site.
 Be specific, professional, and highlight what makes this site strong or weak.
 
 Site data:
@@ -26,13 +42,38 @@ Site data:
 
 Write the analysis starting directly with the key finding. No preamble."""
 
-        response = _genai_client.models.generate_content(
-            model="gemini-2.0-flash",
-            contents=prompt,
-        )
-        return response.text.strip()
-    except Exception:
-        return _fallback_explanation(site, energy_type)
+    # Try OpenRouter first
+    if _openrouter_client:
+        try:
+            response = _openrouter_client.chat.completions.create(
+                model="google/gemini-2.0-flash-001",
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.3,
+                max_tokens=200,
+            )
+            text = response.choices[0].message.content.strip()
+            if text and len(text) > 20:
+                print(f"[Agent 4] OpenRouter explanation OK for {site.get('name', '?')}")
+                return text
+        except Exception as e:
+            print(f"[Agent 4] OpenRouter failed: {e}")
+
+    # Fallback to direct Gemini
+    if _genai_client:
+        try:
+            response = _genai_client.models.generate_content(
+                model="gemini-2.0-flash",
+                contents=prompt,
+            )
+            text = response.text.strip()
+            if text and len(text) > 20:
+                print(f"[Agent 4] Gemini explanation OK for {site.get('name', '?')}")
+                return text
+        except Exception as e:
+            print(f"[Agent 4] Gemini failed: {e}")
+
+    print(f"[Agent 4] Using fallback for {site.get('name', '?')}")
+    return _fallback_explanation(site, energy_type)
 
 
 def _fallback_explanation(site: dict, energy_type: str) -> str:

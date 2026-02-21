@@ -81,8 +81,8 @@ Rules:
 - Address landowner by first name: {first_name}
 - Be specific about dollar amounts and project details
 - Each variant should have Subject line, greeting, body, and signature
-- Developer name: TerraLink Energy Development
-- Contact: projects@terralink.energy | (855) 837-7465
+- Developer name: SolarisQ Energy Development
+- Contact: projects@solarisq.energy | (855) 837-7465
 - Do not use placeholder text — use the real numbers above"""
 
     if _client is None:
@@ -96,8 +96,8 @@ Rules:
                 max_tokens=2000,
                 messages=[{"role": "user", "content": prompt}],
                 extra_headers={
-                    "HTTP-Referer": "https://terralink.energy",
-                    "X-Title": "TerraLink v3.0",
+                    "HTTP-Referer": "https://solarisq.energy",
+                    "X-Title": "SolarisQ v3.0",
                 }
             )
             response_text = response.choices[0].message.content
@@ -148,7 +148,7 @@ def _fallback_emails(owner, first_name, acreage, county, state, p50_revenue, pro
 
 Dear {owner},
 
-My name is Sarah Chen, and I represent TerraLink Energy Development, a renewable energy company actively developing utility-scale solar projects in {county} County, {state}.
+My name is Sarah Chen, and I represent SolarisQ Energy Development, a renewable energy company actively developing utility-scale solar projects in {county} County, {state}.
 
 After conducting satellite analysis and site assessments, we have identified your property (approximately {acreage} acres) as an exceptional candidate for a {project_size} solar energy facility. Your land's irradiance characteristics, terrain, and proximity to transmission infrastructure make it ideally suited for this purpose.
 
@@ -156,18 +156,18 @@ We would like to propose a long-term ground lease agreement that would provide y
 
 Our development process is non-intrusive during the assessment phase. We handle all permitting, grid interconnection, and construction at our cost. Your land continues to qualify for agricultural tax exemptions under Texas solar lease provisions.
 
-I would welcome the opportunity to speak with you at your convenience. Please contact me at projects@terralink.energy or (855) 837-7465.
+I would welcome the opportunity to speak with you at your convenience. Please contact me at projects@solarisq.energy or (855) 837-7465.
 
 Sincerely,
 Sarah Chen
-TerraLink Energy Development
-projects@terralink.energy | (855) 837-7465"""
+SolarisQ Energy Development
+projects@solarisq.energy | (855) 837-7465"""
 
     warm = f"""Subject: Your Land Could Power 15,000 Homes — Let's Talk
 
 Hi {first_name},
 
-I hope this letter finds you well. I'm Sarah with TerraLink Energy — we've been working in {county} County for the past year, and I have to say, your property is genuinely one of the finest pieces of land we've come across in the Panhandle.
+I hope this letter finds you well. I'm Sarah with SolarisQ Energy — we've been working in {county} County for the past year, and I have to say, your property is genuinely one of the finest pieces of land we've come across in the Panhandle.
 
 The combination of exceptional sun exposure and the quality of your land makes it a perfect fit for the solar project we're developing. If you're open to it, we'd love to offer you {lease_income}/year in lease payments — guaranteed income while your land keeps doing what it does best.
 
@@ -177,12 +177,12 @@ Give me a ring anytime — (855) 837-7465.
 
 Warmly,
 Sarah Chen
-TerraLink Energy Development"""
+SolarisQ Energy Development"""
 
     concise = f"""Subject: Solar Lease Offer — {acreage} Acres, {lease_income}/yr
 
-{first_name} — TerraLink Energy would like to lease your {acreage}-acre property in {county} County for a {project_size} solar project, offering {lease_income}/year in guaranteed lease payments. Reply or call (855) 837-7465 to discuss terms.
+{first_name} — SolarisQ Energy would like to lease your {acreage}-acre property in {county} County for a {project_size} solar project, offering {lease_income}/year in guaranteed lease payments. Reply or call (855) 837-7465 to discuss terms.
 
-Sarah Chen | TerraLink Energy | projects@terralink.energy"""
+Sarah Chen | SolarisQ Energy | projects@solarisq.energy"""
 
     return {"formal": formal, "warm": warm, "concise": concise, "owner_name": owner}

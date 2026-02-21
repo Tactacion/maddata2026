@@ -356,6 +356,23 @@ DEMO_SITES = {
 }
 
 
+def _demo_sites_in_bbox(demo_sites: List[Dict], bbox: dict) -> bool:
+    """Check if at least half the demo sites fall within the query bounding box."""
+    if not bbox:
+        return True
+    n = bbox.get("north", 90)
+    s = bbox.get("south", -90)
+    e = bbox.get("east", 180)
+    w = bbox.get("west", -180)
+    inside = 0
+    for site in demo_sites:
+        lat = site["coordinates"]["lat"]
+        lon = site["coordinates"]["lon"]
+        if s <= lat <= n and w <= lon <= e:
+            inside += 1
+    return inside >= len(demo_sites) / 2
+
+
 def _generate_dynamic_sites(state: str, bbox: dict, energy_type: str, n: int = 5) -> List[Dict]:
     """Generate realistic sites for any state using state profile data."""
     profile = STATE_PROFILES.get(state, _DEFAULT_PROFILE)
@@ -484,8 +501,8 @@ def score_sites(params: dict) -> List[Dict]:
     sites = _try_gee_query(params)
 
     if not sites:
-        # Use pre-computed data for TX/AZ/OH, dynamic generation for all others
-        if state in DEMO_SITES:
+        # Use pre-computed data ONLY if the demo sites fall within the query bbox
+        if state in DEMO_SITES and _demo_sites_in_bbox(DEMO_SITES[state], bbox):
             sites = DEMO_SITES[state]
         else:
             sites = _generate_dynamic_sites(state, bbox, energy_type)

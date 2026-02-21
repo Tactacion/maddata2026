@@ -51,7 +51,7 @@ def stream(session_id: str) -> Generator[str, None, None]:
             yield f"data: {payload}\n\n"
             timeout_count = 0
 
-            if event.get("type") == "packet_complete":
+            if event.get("type") in ("packet_complete", "phase1_complete"):
                 break
         except queue.Empty:
             timeout_count += 1

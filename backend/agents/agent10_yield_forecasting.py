@@ -6,6 +6,7 @@ import requests
 from utils.cache import cache_get, cache_set
 
 NREL_API_KEY = os.getenv("NREL_API_KEY", "DEMO_KEY")
+_NREL_KEY_VALID = NREL_API_KEY not in ("DEMO_KEY", "your_nrel_api_key_here", "")
 
 
 def _generate_yield_chart(avg_ghi: float, low_ghi: float) -> list:
@@ -197,7 +198,7 @@ def forecast_yield(lat: float, lon: float, energy_type: str,
 
 def _query_nsrdb(lat: float, lon: float, mw_capacity: float) -> dict:
     """Query NREL NSRDB for solar irradiance data."""
-    if NREL_API_KEY == "DEMO_KEY":
+    if not _NREL_KEY_VALID:
         return {}
     try:
         params = {
@@ -208,9 +209,9 @@ def _query_nsrdb(lat: float, lon: float, mw_capacity: float) -> dict:
             "leap_day": "false",
             "interval": "60",
             "utc": "false",
-            "full_name": "TerraLink",
-            "email": "projects@terralink.energy",
-            "affiliation": "TerraLink",
+            "full_name": "SolarisQ",
+            "email": "projects@solarisq.energy",
+            "affiliation": "SolarisQ",
             "mailing_list": "false",
             "reason": "commercial",
             "attributes": "ghi,dhi,dni,air_temperature,wind_speed",

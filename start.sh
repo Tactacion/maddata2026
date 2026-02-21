@@ -1,5 +1,5 @@
 #!/bin/bash
-# TerraLink v3.0 — Start Script
+# SolarisQ v3.0 — Start Script
 # Starts both backend (Flask) and frontend (React) simultaneously
 
 set -e
@@ -13,7 +13,7 @@ RESET='\033[0m'
 
 echo ""
 echo -e "${GREEN}${BOLD}╔═══════════════════════════════════════════════════════╗${RESET}"
-echo -e "${GREEN}${BOLD}║          TerraLink v3.0 — Starting...                 ║${RESET}"
+echo -e "${GREEN}${BOLD}║          SolarisQ v3.0 — Starting...                 ║${RESET}"
 echo -e "${GREEN}${BOLD}║  From satellite score to investor-ready in 60 seconds ║${RESET}"
 echo -e "${GREEN}${BOLD}╚═══════════════════════════════════════════════════════╝${RESET}"
 echo ""
@@ -71,7 +71,7 @@ echo -e "${GREEN}✅ Frontend started (PID: $FRONTEND_PID)${RESET}"
 
 echo ""
 echo -e "${GREEN}${BOLD}═══════════════════════════════════════════════════════${RESET}"
-echo -e "${GREEN}${BOLD}  TerraLink v3.0 is running!${RESET}"
+echo -e "${GREEN}${BOLD}  SolarisQ v3.0 is running!${RESET}"
 echo -e "${GREEN}${BOLD}═══════════════════════════════════════════════════════${RESET}"
 echo -e "  ${BOLD}Frontend:${RESET} http://localhost:3000"
 echo -e "  ${BOLD}Backend:${RESET}  http://localhost:5001"
@@ -82,6 +82,6 @@ echo -e "Press ${RED}Ctrl+C${RESET} to stop all services"
 echo ""
 
 # Trap Ctrl+C to clean up both processes
-trap "echo ''; echo -e '${RED}Shutting down TerraLink...${RESET}'; kill $BACKEND_PID $FRONTEND_PID 2>/dev/null; exit 0" INT
+trap "echo ''; echo -e '${RED}Shutting down SolarisQ...${RESET}'; kill $BACKEND_PID $FRONTEND_PID 2>/dev/null; exit 0" INT
 
 wait

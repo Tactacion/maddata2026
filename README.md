@@ -1,4 +1,4 @@
-# TerraLink v3.0
+# SolarisQ v4.0
 
 **From satellite score to investor-ready project — in 60 seconds.**
 

@@ -1,4 +1,4 @@
-"""TerraLink v3.0 — Flask Backend
+"""SolarisQ v3.0 — Flask Backend
 Multi-agent renewable energy site analysis platform.
 """
 import base64
@@ -25,7 +25,6 @@ from utils.sse_manager import create_session, destroy_session, emit, stream
 from utils.pdf_generator import generate_project_packet_pdf
 
 from agents.agent1_query_parser import parse_query
-from agents.agent2_dataset_discovery import discover_datasets
 from agents.agent3_gee_scorer import score_sites
 from agents.agent4_results_explainer import explain_all_sites
 from agents.agent5_land_intelligence import lookup_land
@@ -35,16 +34,32 @@ from agents.agent8_outreach_email import generate_emails
 from agents.agent9_permitting_risk import assess_permitting_risk
 from agents.agent10_yield_forecasting import forecast_yield
 
-from mcp.gee_catalog_server import handle_search_gee_datasets, MCP_TOOL_SCHEMA as GEE_MCP_SCHEMA
+from mcp.gee_catalog_server import handle_search_gdatasets as handle_search_gee_datasets, MCP_TOOL_SCHEMA as GEE_MCP_SCHEMA
 from mcp.land_ownership_server import handle_lookup_land_ownership, MCP_TOOL_SCHEMA as LAND_MCP_SCHEMA
 
 app = Flask(__name__)
-app.secret_key = os.getenv("FLASK_SECRET_KEY", "terralink-dev-secret")
+app.secret_key = os.getenv("FLASK_SECRET_KEY", "solarisq-dev-secret")
 CORS(app, resources={r"/api/*": {"origins": "*"}, r"/mcp/*": {"origins": "*"}})
 
 # In-memory session store: {session_id: packet_data}
 _sessions: dict = {}
 _sessions_lock = threading.Lock()
+_SESSION_TTL = 600  # 10 minutes
+
+
+def _cleanup_sessions():
+    """Remove sessions older than _SESSION_TTL seconds."""
+    while True:
+        time.sleep(60)
+        now = time.time()
+        with _sessions_lock:
+            stale = [sid for sid, s in _sessions.items() if now - s.get("started_at", now) > _SESSION_TTL]
+            for sid in stale:
+                del _sessions[sid]
+
+
+_cleanup_thread = threading.Thread(target=_cleanup_sessions, daemon=True)
+_cleanup_thread.start()
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -195,7 +210,8 @@ def build_packet():
 
 def _run_phases23(session_id: str, site: dict, params: dict):
     """Run all Phase 2 and Phase 3 agents, streaming via SSE."""
-    start_time = _sessions[session_id]["started_at"]
+    with _sessions_lock:
+        start_time = _sessions[session_id]["started_at"]
     packet = {"site": site}
     site_id = site.get("id")
     lat = site["coordinates"]["lat"]
@@ -327,11 +343,60 @@ def _compute_community_score(lat, lon, state, county, site_id) -> dict:
         "AZ-001": {"score": 61, "ira_community": False, "income_percentile": 55, "employment_rate": 93.2, "energy_industry_jobs": 8.2, "rating": "Fair", "notes": "No IRA energy community designation. Suburban growth pressure may affect permitting."},
         "OH-001": {"score": 70, "ira_community": True, "income_percentile": 42, "employment_rate": 90.1, "energy_industry_jobs": 14.8, "rating": "Good", "notes": "Former coal region qualifies as energy community. Strong workforce retraining interest."},
     }
-    return demo_community.get(site_id, {
-        "score": 65, "ira_community": False, "income_percentile": 45,
-        "employment_rate": 91.0, "energy_industry_jobs": 10.0,
-        "rating": "Fair", "notes": "Community assessment based on state-level data.",
-    })
+    if site_id and site_id in demo_community:
+        return demo_community[site_id]
+
+    # Dynamic estimation based on location and state data
+    return _estimate_community(lat, lon, state, county)
+
+
+def _estimate_community(lat: float, lon: float, state: str, county: str) -> dict:
+    """Estimate community acceptance score from location heuristics."""
+    from agents.agent7_financial_model import IRA_ENERGY_COMMUNITIES
+
+    # Check IRA energy community designation
+    is_ec = IRA_ENERGY_COMMUNITIES.get(county or "", False)
+
+    # Base score from state solar-friendliness (higher = more accepting)
+    state_scores = {
+        "TX": 68, "AZ": 64, "NV": 66, "NM": 70, "CA": 72, "CO": 67,
+        "OH": 62, "PA": 60, "NC": 65, "FL": 63, "GA": 58, "IN": 55,
+        "IL": 64, "MI": 59, "MN": 66, "IA": 68, "KS": 65, "OK": 64,
+    }
+    base = state_scores.get(state, 60)
+
+    # Rural areas tend more accepting of utility-scale solar
+    # Use latitude as a rough proxy — lower lat = sunbelt = generally more accepting
+    lat_adj = max(-5, min(5, (35 - abs(lat)) * 0.5))
+    score = max(30, min(95, base + lat_adj + (8 if is_ec else 0)))
+
+    if score >= 70:
+        rating = "Good"
+    elif score >= 55:
+        rating = "Fair"
+    else:
+        rating = "Challenging"
+
+    # Estimate employment / income
+    emp_rate = round(89.0 + (score - 60) * 0.08, 1)
+    energy_jobs = round(8.0 + (5.0 if is_ec else 0), 1)
+
+    notes = []
+    if is_ec:
+        notes.append(f"Energy community designation confirmed for {county} County.")
+    else:
+        notes.append("No IRA energy community designation for this location.")
+    notes.append(f"Community score estimated from {state} state-level data and regional factors.")
+
+    return {
+        "score": round(score),
+        "ira_community": is_ec,
+        "income_percentile": max(20, min(80, 50 - round((score - 60) * 0.5))),
+        "employment_rate": emp_rate,
+        "energy_industry_jobs": energy_jobs,
+        "rating": rating,
+        "notes": " ".join(notes),
+    }
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -377,8 +442,8 @@ def export_pdf():
 
     try:
         pdf_bytes = generate_project_packet_pdf(packet)
-        site_name = packet.get("site", {}).get("name", "terralink-project")
-        filename = f"TerraLink_{site_name.replace(' ', '_')[:30]}.pdf"
+        site_name = packet.get("site", {}).get("name", "solarisq-project")
+        filename = f"SolarisQ_{site_name.replace(' ', '_')[:30]}.pdf"
         return send_file(
             io.BytesIO(pdf_bytes),
             mimetype="application/pdf",
@@ -437,7 +502,7 @@ def mcp_gee_catalog():
     """MCP Server 1 — GEE Catalog Search."""
     if request.method == "GET":
         return jsonify({
-            "name": "TerraLink GEE Catalog MCP Server",
+            "name": "SolarisQ GEE Catalog MCP Server",
             "version": "1.0",
             "tools": [GEE_MCP_SCHEMA],
         })
@@ -455,7 +520,7 @@ def mcp_land_ownership():
     """MCP Server 2 — Land Ownership Lookup."""
     if request.method == "GET":
         return jsonify({
-            "name": "TerraLink Land Ownership MCP Server",
+            "name": "SolarisQ Land Ownership MCP Server",
             "version": "1.0",
             "tools": [LAND_MCP_SCHEMA],
         })
@@ -476,7 +541,7 @@ if __name__ == "__main__":
     port = int(os.getenv("PORT", 5001))
     print(f"""
 ╔═══════════════════════════════════════════════════════╗
-║            TerraLink v3.0 — Backend Ready             ║
+║            SolarisQ v3.0 — Backend Ready              ║
 ║  From satellite score to investor-ready in 60 seconds ║
 ╠═══════════════════════════════════════════════════════╣
 ║  API:      http://localhost:{port}/api                    ║

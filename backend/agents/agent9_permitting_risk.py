@@ -1,13 +1,31 @@
-"""Agent 9 — Permitting Risk: county zoning check + risk classification via Gemini."""
+"""Agent 9 — Permitting Risk: county zoning check + risk classification via OpenRouter / Gemini."""
 import os
 import requests
 from utils.cache import cache_get, cache_set
 
-try:
-    from google import genai as _genai_mod
-    _genai_client = _genai_mod.Client(api_key=os.getenv("GOOGLE_API_KEY", "dummy"))
-except Exception:
-    _genai_client = None
+# ── AI Client: prefer OpenRouter, fallback to Gemini ─────────────────────────
+_openrouter_client = None
+_genai_client = None
+
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
+
+if OPENROUTER_API_KEY and not OPENROUTER_API_KEY.startswith("your_"):
+    try:
+        from openai import OpenAI
+        _openrouter_client = OpenAI(
+            base_url="https://openrouter.ai/api/v1",
+            api_key=OPENROUTER_API_KEY,
+        )
+    except Exception:
+        _openrouter_client = None
+
+if GOOGLE_API_KEY and not GOOGLE_API_KEY.startswith("your_"):
+    try:
+        from google import genai as _genai_mod
+        _genai_client = _genai_mod.Client(api_key=GOOGLE_API_KEY)
+    except Exception:
+        _genai_client = None
 
 # Pre-loaded permitting data for demo sites
 DEMO_PERMITTING = {
@@ -150,18 +168,16 @@ def _query_openzoning(lat, lon, state, county, energy_type) -> dict:
         zone_desc = zone.get("description", "Agricultural")
 
         # Use Gemini to classify zoning risk
-        risk = _classify_risk_with_gemini(zone_code, zone_desc, state, energy_type)
+        risk = _classify_risk_with_ai(zone_code, zone_desc, state, energy_type)
         return risk
     except Exception:
         return {}
 
 
-def _classify_risk_with_gemini(zone_code: str, zone_desc: str, state: str, energy_type: str) -> dict:
-    """Use Gemini to interpret zoning text and classify risk."""
-    try:
-        if not _genai_client:
-            return {}
-        prompt = f"""Analyze this zoning classification for {energy_type} energy development risk.
+def _classify_risk_with_ai(zone_code: str, zone_desc: str, state: str, energy_type: str) -> dict:
+    """Use OpenRouter/Gemini to interpret zoning text and classify risk."""
+    import json as _json, re as _re
+    prompt = f"""Analyze this zoning classification for {energy_type} energy development risk.
 
 Zoning code: {zone_code}
 Description: {zone_desc}
@@ -179,13 +195,36 @@ Return JSON only:
   "notes": "brief explanation",
   "estimated_permit_timeline": "X–Y months"
 }}"""
-        resp = _genai_client.models.generate_content(model="gemini-2.0-flash", contents=prompt)
-        import json, re
-        match = re.search(r"\{.*\}", resp.text, re.DOTALL)
-        if match:
-            return json.loads(match.group())
-    except Exception:
-        pass
+
+    # Try OpenRouter
+    if _openrouter_client:
+        try:
+            resp = _openrouter_client.chat.completions.create(
+                model="google/gemini-2.0-flash-001",
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.1,
+                max_tokens=400,
+            )
+            text = resp.choices[0].message.content.strip()
+            text = _re.sub(r"```(?:json)?", "", text).strip()
+            match = _re.search(r"\{.*\}", text, _re.DOTALL)
+            if match:
+                print(f"[Agent 9] OpenRouter risk classification OK")
+                return _json.loads(match.group())
+        except Exception as e:
+            print(f"[Agent 9] OpenRouter failed: {e}")
+
+    # Fallback to direct Gemini
+    if _genai_client:
+        try:
+            resp = _genai_client.models.generate_content(model="gemini-2.0-flash", contents=prompt)
+            match = _re.search(r"\{.*\}", resp.text, _re.DOTALL)
+            if match:
+                print(f"[Agent 9] Gemini risk classification OK")
+                return _json.loads(match.group())
+        except Exception as e:
+            print(f"[Agent 9] Gemini failed: {e}")
+
     return {}
 
 

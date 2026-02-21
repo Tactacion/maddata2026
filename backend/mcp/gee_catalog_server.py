@@ -2,7 +2,7 @@
 from agents.agent2_dataset_discovery import discover_datasets
 
 
-def handle_search_gee_datasets(energy_type: str, criteria: list = None, region_bbox: dict = None) -> list:
+def handle_search_gdatasets(energy_type: str, criteria: list = None, region_bbox: dict = None) -> list:
     """MCP tool: search GEE datasets for a given energy type and criteria."""
     datasets = discover_datasets(energy_type, criteria, region_bbox)
     return [

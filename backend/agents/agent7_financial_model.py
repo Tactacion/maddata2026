@@ -4,7 +4,7 @@ import math
 import requests
 from utils.cache import cache_get, cache_set
 
-EIA_API_KEY = os.getenv("NREL_API_KEY", "DEMO_KEY")
+EIA_API_KEY = os.getenv("EIA_API_KEY", os.getenv("NREL_API_KEY", "DEMO_KEY"))
 
 # NREL Annual Technology Baseline 2024 (utility-scale solar, $/W-DC)
 NREL_ATB_CAPEX = {

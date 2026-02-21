@@ -2,24 +2,25 @@ import React from 'react';
 
 const CRITERIA = {
   solar: [
-    { key: 'solar_irradiance', label: 'Solar Irradiance', icon: '☀️', desc: 'GHI kWh/m²/day' },
-    { key: 'slope', label: 'Terrain Slope', icon: '⛰️', desc: 'Lower slope = better' },
-    { key: 'land_cover', label: 'Land Cover', icon: '🌿', desc: 'Cropland preferred' },
-    { key: 'grid_proximity', label: 'Grid Proximity', icon: '⚡', desc: 'Distance to substation' },
-    { key: 'protected_area', label: 'Protected Areas', icon: '🛡️', desc: 'Avoid exclusion zones' },
+    { key: 'solar_irradiance', label: 'Solar Irradiance', desc: 'GHI kWh/m²/day', color: '#fbbf24' },
+    { key: 'slope', label: 'Terrain Slope', desc: 'Lower slope = better', color: '#60a5fa' },
+    { key: 'land_cover', label: 'Land Cover', desc: 'Cropland preferred', color: '#34d399' },
+    { key: 'grid_proximity', label: 'Grid Proximity', desc: 'Distance to substation', color: '#c084fc' },
+    { key: 'protected_area', label: 'Protected Areas', desc: 'Avoid exclusion zones', color: '#f87171' },
   ],
   wind: [
-    { key: 'wind_speed', label: 'Wind Speed', icon: '💨', desc: 'Average annual m/s' },
-    { key: 'slope', label: 'Terrain', icon: '⛰️', desc: 'Ridgelines preferred' },
-    { key: 'land_cover', label: 'Land Cover', icon: '🌿', desc: 'Open land preferred' },
-    { key: 'grid_proximity', label: 'Grid Proximity', icon: '⚡', desc: 'Distance to substation' },
-    { key: 'protected_area', label: 'Protected Areas', icon: '🛡️', desc: 'Avoid exclusion zones' },
+    { key: 'wind_speed', label: 'Wind Speed', desc: 'Average annual m/s', color: '#60a5fa' },
+    { key: 'slope', label: 'Terrain', desc: 'Ridgelines preferred', color: '#34d399' },
+    { key: 'land_cover', label: 'Land Cover', desc: 'Open land preferred', color: '#fbbf24' },
+    { key: 'grid_proximity', label: 'Grid Proximity', desc: 'Distance to substation', color: '#c084fc' },
+    { key: 'protected_area', label: 'Protected Areas', desc: 'Avoid exclusion zones', color: '#f87171' },
   ],
 };
 
 export default function WeightSliders({ weights, onChange, energyType }) {
   const criteria = CRITERIA[energyType] || CRITERIA.solar;
   const total = Object.values(weights).reduce((s, v) => s + v, 0);
+  const isBalanced = Math.abs(total - 1) < 0.05;
 
   const handleChange = (key, rawVal) => {
     const val = Math.round(rawVal * 100) / 100;
@@ -30,32 +31,37 @@ export default function WeightSliders({ weights, onChange, energyType }) {
   return (
     <div>
       <div style={{
-        fontSize: 12,
-        fontWeight: 600,
-        color: 'var(--text-secondary)',
-        marginBottom: 4,
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
+        marginBottom: 6,
       }}>
-        <span>Scoring Criteria Weights</span>
+        <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#c084fc" strokeWidth="2" strokeLinecap="round">
+            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+            <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+          </svg>
+          Scoring Weights
+        </div>
         <span style={{
-          fontSize: 11,
+          fontSize: 10,
+          fontFamily: 'var(--font-mono)',
           padding: '2px 8px',
-          background: Math.abs(total - 1) < 0.05 ? 'rgba(16,185,129,0.1)' : 'rgba(245,158,11,0.1)',
-          border: `1px solid ${Math.abs(total - 1) < 0.05 ? 'rgba(16,185,129,0.3)' : 'rgba(245,158,11,0.3)'}`,
-          borderRadius: 4,
-          color: Math.abs(total - 1) < 0.05 ? '#34d399' : '#fbbf24',
+          background: isBalanced ? 'rgba(52, 211, 153, 0.06)' : 'rgba(245, 158, 11, 0.06)',
+          border: `1px solid ${isBalanced ? 'rgba(52, 211, 153, 0.2)' : 'rgba(245, 158, 11, 0.2)'}`,
+          borderRadius: 5,
+          color: isBalanced ? '#34d399' : '#fbbf24',
+          fontWeight: 700,
         }}>
-          Total: {(total * 100).toFixed(0)}%
+          {(total * 100).toFixed(0)}%
         </span>
       </div>
 
-      <div style={{ fontSize: 11, color: 'var(--text-dim)', marginBottom: 12 }}>
-        Adjust weights and the site rankings update instantly — no re-query needed.
+      <div style={{ fontSize: 10.5, color: 'var(--text-dim)', marginBottom: 14 }}>
+        Adjust weights to re-score sites instantly — no re-query needed.
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         {criteria.map(c => {
           const val = weights[c.key] || 0;
           const pct = Math.round(val * 100);
@@ -68,22 +74,36 @@ export default function WeightSliders({ weights, onChange, energyType }) {
                 alignItems: 'center',
                 marginBottom: 6,
               }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: 14 }}>{c.icon}</span>
-                  <div>
-                    <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)' }}>
-                      {c.label}
-                    </div>
-                    <div style={{ fontSize: 10, color: 'var(--text-dim)' }}>{c.desc}</div>
+                <div>
+                  <div style={{
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: 'var(--text-secondary)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}>
+                    <div style={{
+                      width: 6,
+                      height: 6,
+                      borderRadius: '50%',
+                      background: c.color,
+                      boxShadow: `0 0 4px ${c.color}40`,
+                    }} />
+                    {c.label}
                   </div>
+                  <div style={{ fontSize: 10, color: 'var(--text-ghost)', marginTop: 1, marginLeft: 12 }}>{c.desc}</div>
                 </div>
                 <div style={{
                   minWidth: 44,
                   textAlign: 'right',
-                  fontSize: 14,
-                  fontWeight: 700,
-                  color: pct > 0 ? 'var(--green-400)' : 'var(--text-dim)',
+                  fontSize: 15,
+                  fontWeight: 800,
+                  color: pct > 0 ? c.color : 'var(--text-ghost)',
                   fontFamily: 'var(--font-mono)',
+                  letterSpacing: '-0.02em',
+                  transition: 'color 0.2s',
+                  textShadow: pct > 20 ? `0 0 8px ${c.color}20` : 'none',
                 }}>
                   {pct}%
                 </div>
@@ -100,11 +120,8 @@ export default function WeightSliders({ weights, onChange, energyType }) {
                   style={{
                     width: '100%',
                     height: 6,
-                    appearance: 'none',
-                    background: `linear-gradient(to right, var(--brand) ${pct * (0.6 / 0.6) * 100}%, rgba(26,122,58,0.15) 0%)`,
+                    background: `linear-gradient(to right, ${c.color} ${(pct / 60) * 100}%, rgba(255,255,255,0.04) 0%)`,
                     borderRadius: 3,
-                    outline: 'none',
-                    cursor: 'pointer',
                   }}
                 />
               </div>
@@ -114,52 +131,69 @@ export default function WeightSliders({ weights, onChange, energyType }) {
       </div>
 
       {/* Quick presets */}
-      <div style={{ marginTop: 16 }}>
-        <div style={{ fontSize: 11, color: 'var(--text-dim)', marginBottom: 8, fontWeight: 600 }}>
+      <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--border-subtle)' }}>
+        <div style={{
+          fontSize: 9,
+          color: 'var(--text-ghost)',
+          marginBottom: 8,
+          fontWeight: 700,
+          letterSpacing: '0.1em',
+        }}>
           QUICK PRESETS
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {[
             {
-              label: 'Maximize Yield',
+              label: 'Max Yield',
               weights: { solar_irradiance: 0.5, slope: 0.15, land_cover: 0.15, grid_proximity: 0.15, protected_area: 0.05 },
+              color: '#fbbf24',
             },
             {
-              label: 'Minimize Cost',
+              label: 'Min Cost',
               weights: { solar_irradiance: 0.2, slope: 0.2, land_cover: 0.2, grid_proximity: 0.35, protected_area: 0.05 },
+              color: '#34d399',
             },
             {
-              label: 'Permitting Focus',
+              label: 'Permitting',
               weights: { solar_irradiance: 0.2, slope: 0.15, land_cover: 0.3, grid_proximity: 0.1, protected_area: 0.25 },
+              color: '#f87171',
             },
             {
               label: 'Balanced',
               weights: { solar_irradiance: 0.35, slope: 0.25, land_cover: 0.2, grid_proximity: 0.15, protected_area: 0.05 },
+              color: '#60a5fa',
             },
           ].map(p => (
             <button
               key={p.label}
               onClick={() => onChange(p.weights)}
               style={{
-                padding: '4px 10px',
-                background: 'var(--bg-card)',
+                padding: '5px 10px',
+                background: 'rgba(255,255,255,0.015)',
                 border: '1px solid var(--border)',
-                borderRadius: 6,
+                borderRadius: 7,
                 color: 'var(--text-secondary)',
-                fontSize: 11,
+                fontSize: 10.5,
                 cursor: 'pointer',
                 fontFamily: 'inherit',
-                transition: 'all 0.15s',
+                transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                fontWeight: 500,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 4,
               }}
               onMouseEnter={e => {
-                e.target.style.background = 'var(--bg-card-hover)';
-                e.target.style.borderColor = 'var(--border-hover)';
+                e.currentTarget.style.background = `${p.color}08`;
+                e.currentTarget.style.borderColor = `${p.color}25`;
+                e.currentTarget.style.color = p.color;
               }}
               onMouseLeave={e => {
-                e.target.style.background = 'var(--bg-card)';
-                e.target.style.borderColor = 'var(--border)';
+                e.currentTarget.style.background = 'rgba(255,255,255,0.015)';
+                e.currentTarget.style.borderColor = 'var(--border)';
+                e.currentTarget.style.color = 'var(--text-secondary)';
               }}
             >
+              <div style={{ width: 4, height: 4, borderRadius: '50%', background: p.color }} />
               {p.label}
             </button>
           ))}
