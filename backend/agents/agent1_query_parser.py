@@ -1,26 +1,29 @@
-"""Agent 1 — Query Parser: NL query → structured JSON via OpenRouter / Gemini.
-Robust fallback for all 50 US states using full names, abbreviations, and common nicknames.
+"""Agent 1 — Query Parser: NL query → structured JSON via Kimi k2.5 (moonshot-v1-auto).
+Kimi's 200k context window ensures robust multi-document ingestion.
+Fallback: rule-based parser covering all 50 US states.
 """
 import json
 import os
 import re
 
-# ── AI Client: prefer OpenRouter, fallback to Gemini, then rule-based ────────
-_openrouter_client = None
-_genai_client = None
+# ── AI Client: Kimi k2.5 via moonshot endpoint ───────────────────────────────
+_kimi_client = None
+_genai_client = None   # kept as secondary fallback
 
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
-GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
+MOONSHOT_API_KEY = os.getenv("MOONSHOT_API_KEY", "")
+GOOGLE_API_KEY   = os.getenv("GOOGLE_API_KEY", "")
 
-if OPENROUTER_API_KEY and not OPENROUTER_API_KEY.startswith("your_"):
+if MOONSHOT_API_KEY and not MOONSHOT_API_KEY.startswith("your_"):
     try:
         from openai import OpenAI
-        _openrouter_client = OpenAI(
-            base_url="https://openrouter.ai/api/v1",
-            api_key=OPENROUTER_API_KEY,
+        _kimi_client = OpenAI(
+            base_url="https://api.moonshot.ai/v1",
+            api_key=MOONSHOT_API_KEY,
         )
-    except Exception:
-        _openrouter_client = None
+        print("[Agent 1] Kimi k2.5 client initialised")
+    except Exception as e:
+        print(f"[Agent 1] Kimi init failed: {e}")
+        _kimi_client = None
 
 if GOOGLE_API_KEY and not GOOGLE_API_KEY.startswith("your_"):
     try:
@@ -29,10 +32,8 @@ if GOOGLE_API_KEY and not GOOGLE_API_KEY.startswith("your_"):
     except Exception:
         _genai_client = None
 
-# ── Complete 50-state lookup: name → {state, region, bbox} ─────────────────
-# bbox covers the best renewable development zone within each state
+# ── Complete 50-state lookup ─────────────────────────────────────────────────
 ALL_STATES = {
-    # Full name → data
     "alabama":        {"state": "AL", "region": "Alabama", "bbox": {"north": 33.0, "south": 31.0, "east": -86.0, "west": -88.5}},
     "alaska":         {"state": "AK", "region": "Alaska", "bbox": {"north": 65.0, "south": 60.0, "east": -147.0, "west": -155.0}},
     "arizona":        {"state": "AZ", "region": "Arizona Sonoran", "bbox": {"north": 34.5, "south": 31.5, "east": -110.0, "west": -114.5}},
@@ -83,7 +84,7 @@ ALL_STATES = {
     "west virginia":  {"state": "WV", "region": "West Virginia", "bbox": {"north": 40.0, "south": 37.5, "east": -78.0, "west": -82.5}},
     "wisconsin":      {"state": "WI", "region": "Wisconsin", "bbox": {"north": 46.0, "south": 42.5, "east": -87.0, "west": -92.9}},
     "wyoming":        {"state": "WY", "region": "Wyoming", "bbox": {"north": 42.5, "south": 40.5, "east": -104.0, "west": -107.5}},
-    # Sub-regions / common phrases
+    # Sub-regions
     "texas panhandle":     {"state": "TX", "region": "Texas Panhandle", "bbox": {"north": 36.5, "south": 34.5, "east": -100.0, "west": -102.5}},
     "west texas":          {"state": "TX", "region": "West Texas", "bbox": {"north": 32.0, "south": 29.5, "east": -101.0, "west": -104.0}},
     "southern california": {"state": "CA", "region": "Southern California", "bbox": {"north": 34.5, "south": 32.5, "east": -115.5, "west": -118.0}},
@@ -93,7 +94,7 @@ ALL_STATES = {
     "great plains":        {"state": "KS", "region": "Great Plains", "bbox": {"north": 39.0, "south": 37.0, "east": -97.0, "west": -100.0}},
     "appalachia":          {"state": "WV", "region": "Appalachian Region", "bbox": {"north": 39.0, "south": 37.0, "east": -79.0, "west": -82.5}},
     "panhandle":           {"state": "TX", "region": "Texas Panhandle", "bbox": {"north": 36.5, "south": 34.5, "east": -100.0, "west": -102.5}},
-    # State abbreviations (2-letter uppercase — matched against original case query)
+    # State abbreviations
     "AL": {"state": "AL", "region": "Alabama", "bbox": {"north": 33.0, "south": 31.0, "east": -86.0, "west": -88.5}},
     "AK": {"state": "AK", "region": "Alaska", "bbox": {"north": 65.0, "south": 60.0, "east": -147.0, "west": -155.0}},
     "AZ": {"state": "AZ", "region": "Arizona Sonoran", "bbox": {"north": 34.5, "south": 31.5, "east": -110.0, "west": -114.5}},
@@ -146,7 +147,6 @@ ALL_STATES = {
     "WY": {"state": "WY", "region": "Wyoming", "bbox": {"north": 42.5, "south": 40.5, "east": -104.0, "west": -107.5}},
 }
 
-# Build a reverse map: 2-letter code → bbox/region (for Gemini output correction)
 _STATE_CODE_TO_DATA = {}
 for _v in ALL_STATES.values():
     code = _v["state"]
@@ -186,17 +186,17 @@ Critical rules:
 
 
 def parse_query(nl_query: str) -> dict:
-    """Convert natural language query to structured parameters."""
+    """Convert natural language query to structured parameters using Kimi k2.5."""
     result = None
 
-    # Try OpenRouter first (most reliable)
-    if _openrouter_client and result is None:
+    # Primary: Kimi k2.5 (moonshot-v1-auto) — largest context in class
+    if _kimi_client and result is None:
         try:
-            response = _openrouter_client.chat.completions.create(
-                model="google/gemini-2.0-flash-001",
+            response = _kimi_client.chat.completions.create(
+                model="moonshot-v1-auto",
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": nl_query},
+                    {"role": "user",   "content": nl_query},
                 ],
                 temperature=0.1,
                 max_tokens=800,
@@ -208,11 +208,11 @@ def parse_query(nl_query: str) -> dict:
                 result = json.loads(match.group())
             else:
                 result = json.loads(text)
-            print(f"[Agent 1] OpenRouter parse OK: {result.get('region', '?')}")
+            print(f"[Agent 1] Kimi k2.5 parse OK: {result.get('region', '?')}")
         except Exception as e:
-            print(f"[Agent 1] OpenRouter failed: {e}")
+            print(f"[Agent 1] Kimi failed: {e}")
 
-    # Fallback to direct Gemini
+    # Fallback: direct Gemini
     if _genai_client and result is None:
         try:
             response = _genai_client.models.generate_content(
@@ -222,39 +222,29 @@ def parse_query(nl_query: str) -> dict:
             text = response.text.strip()
             text = re.sub(r"```(?:json)?", "", text).strip()
             match = re.search(r"\{.*\}", text, re.DOTALL)
-            if match:
-                result = json.loads(match.group())
-            else:
-                result = json.loads(text)
-            print(f"[Agent 1] Gemini parse OK: {result.get('region', '?')}")
+            result = json.loads(match.group() if match else text)
+            print(f"[Agent 1] Gemini fallback OK: {result.get('region', '?')}")
         except Exception as e:
             print(f"[Agent 1] Gemini failed: {e}")
 
     if result is None:
         result = _fallback_parse(nl_query)
-        print(f"[Agent 1] Using rule-based fallback: {result.get('region', '?')}")
+        print(f"[Agent 1] Rule-based fallback: {result.get('region', '?')}")
     else:
-        # Always validate/fix the state code and bbox from our known data
         result = _validate_and_fix(result, nl_query)
 
     return result
 
 
 def _validate_and_fix(result: dict, original_query: str) -> dict:
-    """Ensure state code and bbox are correct even if Gemini made a mistake."""
     state = result.get("state", "").upper().strip()
-
-    # Check if state code is valid
     if state in _STATE_CODE_TO_DATA:
         known = _STATE_CODE_TO_DATA[state]
         result["state"] = state
         if not result.get("region"):
             result["region"] = known["region"]
-
-        # Only override bbox if the AI didn't provide one or it looks invalid
         ai_bbox = result.get("bbox")
         if not ai_bbox or not _is_valid_bbox(ai_bbox):
-            # Check if the original query mentions a sub-region we know about
             sub_region = _detect_subregion(original_query)
             if sub_region:
                 result["bbox"] = sub_region["bbox"]
@@ -262,59 +252,43 @@ def _validate_and_fix(result: dict, original_query: str) -> dict:
             else:
                 result["bbox"] = known["bbox"]
         else:
-            # AI bbox looks valid — keep it, but sanity check it's in the right state
             known_bbox = known["bbox"]
             ai_center_lat = (ai_bbox.get("north", 0) + ai_bbox.get("south", 0)) / 2
             ai_center_lon = (ai_bbox.get("east", 0) + ai_bbox.get("west", 0)) / 2
-            # Allow a generous margin (5 degrees) since some state bboxes are small
-            k_center_lat = (known_bbox["north"] + known_bbox["south"]) / 2
-            k_center_lon = (known_bbox["east"] + known_bbox["west"]) / 2
+            k_center_lat  = (known_bbox["north"] + known_bbox["south"]) / 2
+            k_center_lon  = (known_bbox["east"]  + known_bbox["west"])  / 2
             if abs(ai_center_lat - k_center_lat) > 8 or abs(ai_center_lon - k_center_lon) > 8:
-                # AI bbox is wildly wrong — use our known bbox
                 result["bbox"] = known_bbox
     else:
-        # Gemini gave wrong state code — try to detect from query
         fallback = _fallback_parse(original_query)
-        result["state"] = fallback["state"]
-        result["bbox"] = fallback["bbox"]
+        result["state"]  = fallback["state"]
+        result["bbox"]   = fallback["bbox"]
         result["region"] = fallback["region"]
 
-    # Ensure required fields have sensible defaults
     result.setdefault("energy_type", "solar")
     result.setdefault("acreage", 500)
     result.setdefault("mw_target", 100)
     result.setdefault("criteria_weights", _weights_for(result["energy_type"]))
-    result.setdefault("description", f"{result.get('acreage', 500)}-acre {result['energy_type']} site in {result.get('region', result['state'])}")
-
+    result.setdefault("description",
+        f"{result.get('acreage', 500)}-acre {result['energy_type']} site in {result.get('region', result['state'])}")
     return result
 
 
 def _is_valid_bbox(bbox: dict) -> bool:
-    """Check if a bbox has all required keys and reasonable values."""
     if not isinstance(bbox, dict):
         return False
     for key in ("north", "south", "east", "west"):
         if key not in bbox or not isinstance(bbox[key], (int, float)):
             return False
-    if bbox["north"] <= bbox["south"]:
+    if bbox["north"] <= bbox["south"] or bbox["east"] <= bbox["west"]:
         return False
-    if bbox["east"] <= bbox["west"]:
-        return False
-    # Reasonable span (not too tiny, not too huge)
     lat_span = bbox["north"] - bbox["south"]
-    lon_span = bbox["east"] - bbox["west"]
-    if lat_span < 0.1 or lon_span < 0.1:
-        return False
-    if lat_span > 30 or lon_span > 30:
-        return False
-    return True
+    lon_span = bbox["east"]  - bbox["west"]
+    return 0.1 <= lat_span <= 30 and 0.1 <= lon_span <= 30
 
 
 def _detect_subregion(query: str) -> dict:
-    """Check if the query mentions a known sub-region."""
     q_lower = query.lower()
-    # Include all named sub-regions (those with spaces in the key, plus single-word
-    # region names like "mojave", "sonoran", "panhandle", "appalachia")
     _SUBREGION_KEYS = [
         "texas panhandle", "west texas", "southern california", "central valley",
         "mojave", "sonoran", "great plains", "appalachia", "panhandle",
@@ -326,11 +300,9 @@ def _detect_subregion(query: str) -> dict:
 
 
 def _fallback_parse(query: str) -> dict:
-    """Comprehensive rule-based parser covering all 50 states + abbreviations."""
-    q_lower = " " + query.lower().strip() + " "
-    q_upper = query.upper()  # for abbreviation matching
+    q_lower  = " " + query.lower().strip() + " "
+    q_upper  = query.upper()
 
-    # Energy type detection
     energy_type = "solar"
     if re.search(r'\bwind\b', q_lower):
         energy_type = "wind"
@@ -339,62 +311,50 @@ def _fallback_parse(query: str) -> dict:
     elif re.search(r'\bbattery\b|\bbess\b|\bstorage\b', q_lower):
         energy_type = "battery"
 
-    # Separate full-name keys from abbreviation keys
     full_name_keys = {k: v for k, v in ALL_STATES.items() if not k.strip().isupper()}
-    abbrev_keys = {k.strip(): v for k, v in ALL_STATES.items() if k.strip().isupper()}
+    abbrev_keys    = {k.strip(): v for k, v in ALL_STATES.items() if k.strip().isupper()}
 
-    # Step 1: match full names (longest first to handle "north dakota" before "north")
     region_data = None
     for key in sorted(full_name_keys.keys(), key=len, reverse=True):
         if key in q_lower:
             region_data = full_name_keys[key]
             break
 
-    # Step 2: if no full name matched, look for 2-letter uppercase abbreviations in original query.
-    # Ambiguous abbreviations that are also common English words — only use if unambiguous.
     _AMBIGUOUS = {"IN", "OR", "ME", "OK", "HI", "MA", "LA", "DE", "CO", "AR", "MT", "ID"}
     if not region_data:
-        all_abbrev_keys = list(abbrev_keys.keys())
         all_matches = list(re.finditer(
-            r'\b(' + '|'.join(re.escape(k) for k in all_abbrev_keys) + r')\b',
-            q_upper
+            r'\b(' + '|'.join(re.escape(k) for k in abbrev_keys) + r')\b', q_upper
         ))
-        # Prefer: last match that is NOT an ambiguous common word
-        # Fall back to last match if all are ambiguous
         chosen = None
         for m in reversed(all_matches):
-            token = m.group(1)
-            if token not in _AMBIGUOUS:
-                chosen = token
+            if m.group(1) not in _AMBIGUOUS:
+                chosen = m.group(1)
                 break
         if chosen is None and all_matches:
-            # All ambiguous — take the last one only if it's at the very end of the string
             last = all_matches[-1]
             if last.end() >= len(q_upper.rstrip()):
                 chosen = last.group(1)
         if chosen:
             region_data = abbrev_keys[chosen]
 
-    # Default to Texas Panhandle if nothing found
     if not region_data:
         region_data = {"state": "TX", "region": "Texas Panhandle",
                        "bbox": {"north": 36.5, "south": 34.5, "east": -100.0, "west": -102.5}}
 
-    # Acreage detection
     acreage_match = re.search(r"(\d[\d,]*)\s*[-–]?\s*acres?", q_lower)
-    acreage = int(acreage_match.group(1).replace(",", "")) if acreage_match else 500
+    acreage  = int(acreage_match.group(1).replace(",", "")) if acreage_match else 500
     mw_match = re.search(r"(\d+)\s*mw", q_lower)
     mw_target = int(mw_match.group(1)) if mw_match else max(1, acreage // 5)
 
     return {
-        "energy_type": energy_type,
-        "region": region_data["region"],
-        "state": region_data["state"],
-        "acreage": acreage,
-        "mw_target": mw_target,
-        "bbox": region_data["bbox"],
+        "energy_type":      energy_type,
+        "region":           region_data["region"],
+        "state":            region_data["state"],
+        "acreage":          acreage,
+        "mw_target":        mw_target,
+        "bbox":             region_data["bbox"],
         "criteria_weights": _weights_for(energy_type),
-        "description": f"{acreage}-acre {energy_type} site in {region_data['region']}",
+        "description":      f"{acreage}-acre {energy_type} site in {region_data['region']}",
     }
 
 
@@ -405,6 +365,6 @@ def _weights_for(energy_type: str) -> dict:
     elif energy_type == "geothermal":
         return {"solar_irradiance": 0.0, "wind_speed": 0.0, "slope": 0.3,
                 "land_cover": 0.2, "grid_proximity": 0.3, "protected_area": 0.2}
-    else:  # solar / battery
+    else:
         return {"solar_irradiance": 0.35, "wind_speed": 0.0, "slope": 0.25,
                 "land_cover": 0.2, "grid_proximity": 0.15, "protected_area": 0.05}
