@@ -1,0 +1,31 @@
+{
+  "name": "terralink-video",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts ArclinePresentation out/arcline.mp4",
+    "render:proof": "remotion render src/index.ts ArclinePresentation out/proof.mp4 --frames=3150-3899",
+    "render:close": "remotion render src/index.ts ArclinePresentation out/close.mp4 --frames=3900-4499"
+  },
+  "remotion": {
+    "entryPoint": "src/index.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@remotion/cli": "^4.0.427",
+    "@remotion/google-fonts": "^4.0.427",
+    "@remotion/media": "^4.0.427",
+    "@remotion/player": "^4.0.427",
+    "@remotion/transitions": "^4.0.427",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "remotion": "^4.0.427",
+    "typescript": "^5.9.3"
+  }
+}

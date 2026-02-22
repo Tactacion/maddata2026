@@ -1,0 +1,56 @@
+═══════════════════════════════════════════════════════════
+  TerraLink — Act 3 Recording Instructions
+  Target: 40 seconds, 1920×1080, saved as app_recording.mp4
+═══════════════════════════════════════════════════════════
+
+STEP 1 — Make sure the app is running:
+  Frontend:  http://localhost:3000
+  Backend:   http://localhost:5001/api/health  (should say "ok")
+
+STEP 2 — Open QuickTime Player
+  File → New Screen Recording
+  Click the dropdown arrow → select "Internal Microphone: None"
+  Click to capture a window → click the Chrome/Safari window with the app
+
+STEP 3 — Record this exact sequence:
+
+  0:00  App is idle. Map shows dark Texas terrain.
+        [PAUSE 2 seconds so intro lands]
+
+  0:02  Click the textarea. Type slowly:
+        "100MW solar site Texas Panhandle"
+        [type it out, don't paste — looks better on camera]
+
+  0:06  Click ANALYZE button.
+        Tab switches to AGENTS automatically.
+        Watch the agent terminal light up — let it run.
+
+  0:18  Sites arrive. Tab auto-switches to SITES.
+        5 site cards appear. Map swoops to Texas Panhandle.
+        [Let the map animation finish — ~3 seconds]
+
+  0:24  Click "Wheeler County Site A" (the #1 card, score 91)
+        Map dives in to the site.
+        Right panel: ProjectPacket starts building.
+
+  0:32  Let the packet finish building.
+        Scroll through the right panel briefly:
+        Overview → Financial tab → IRR numbers visible
+
+  0:40  STOP RECORDING
+
+STEP 4 — Export / Save:
+  QuickTime: File → Export As → 1080p
+  Save as:  app_recording.mp4
+  Move to:  /Users/revanshphull/maddata/terralink-video/public/app_recording.mp4
+
+STEP 5 — Render the final video:
+  cd /Users/revanshphull/maddata/terralink-video
+  npm run render
+
+  Output: out/terralink.mp4  (~2 minutes, ~200MB)
+
+═══════════════════════════════════════════════════════════
+  Remotion Studio (preview): http://localhost:3001
+  Act 4 preview confirmed working (frame 3100 = "10 Agents.")
+═══════════════════════════════════════════════════════════
