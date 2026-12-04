@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 600" width="920" height="600" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="How the agents run: in phase 1 the query parser's params go to the dataset catalog, the scorer and the explainer, and the scorer's sites go to the explainer. After a site is picked in the UI, agents 5, 10, 6 and 9 each write one key of the packet dict, agent 7 reads acreage, yield and grid cost from it and writes financials, agent 8 reads land, grid and financials and writes the emails, and the packet goes to the React UI.">
+  <title>arcline agent pipeline: run order and what each agent reads</title>
+  <desc>Top panel: phase 1 with agents 1 to 4 in a row. Bottom panel: the packet build with agents 5, 10, 6, 9 above a packet dict and agents 7 and 8 below it. Boxes are placed in the order they run, left to right, top row first.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#52514e"/>
+    </marker>
+  </defs>
+
+  <!-- background card -->
+  <rect x="0.5" y="0.5" width="919" height="599" rx="10" fill="#fcfcfb" stroke="#e1e0d9"/>
+
+  <!-- panel: phase 1 -->
+  <rect x="16" y="32" width="888" height="160" rx="10" fill="#f9f9f7" stroke="#e1e0d9"/>
+  <text x="36" y="54" font-size="12" fill="#898781">phase 1 - one thread per search (_run_phase1 in app.py)</text>
+
+  <rect x="36" y="72" width="168" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="120" y="100" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Query Parser</text>
+  <text x="120" y="119" text-anchor="middle" font-size="12" fill="#52514e">agent 1 - params</text>
+
+  <rect x="256" y="72" width="168" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="340" y="100" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Dataset Discovery</text>
+  <text x="340" y="119" text-anchor="middle" font-size="12" fill="#52514e">agent 2 - GEE catalog</text>
+
+  <rect x="480" y="72" width="168" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="564" y="100" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">GEE Scorer</text>
+  <text x="564" y="119" text-anchor="middle" font-size="12" fill="#52514e">agent 3 - scored sites</text>
+
+  <rect x="716" y="72" width="168" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="800" y="100" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Results Explainer</text>
+  <text x="800" y="119" text-anchor="middle" font-size="12" fill="#52514e">agent 4 - explanations</text>
+
+  <!-- params bus from agent 1 to agents 2, 3 and 4 -->
+  <polyline points="120,136 120,160 760,160 760,136" fill="none" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="340" y1="160" x2="340" y2="136" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="564" y1="160" x2="564" y2="136" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="230" y="177" text-anchor="middle" font-size="12" fill="#52514e">params</text>
+
+  <!-- sites from agent 3 to agent 4 -->
+  <line x1="648" y1="104" x2="716" y2="104" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="682" y="94" text-anchor="middle" font-size="12" fill="#52514e">sites</text>
+
+  <!-- from phase 1 to the packet build -->
+  <line x1="840" y1="136" x2="840" y2="228" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="830" y="214" text-anchor="end" font-size="12" fill="#52514e">site picked in the UI</text>
+
+  <!-- panel: phases 2 + 3 -->
+  <rect x="16" y="228" width="888" height="328" rx="10" fill="#f9f9f7" stroke="#e1e0d9"/>
+  <text x="36" y="250" font-size="12" fill="#898781">phases 2 + 3 - one thread per packet (_run_phases23 in app.py)</text>
+
+  <rect x="36" y="264" width="168" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="120" y="292" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Land Intelligence</text>
+  <text x="120" y="311" text-anchor="middle" font-size="12" fill="#52514e">agent 5 - parcel owner</text>
+
+  <rect x="256" y="264" width="168" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="340" y="292" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Yield P50/P90</text>
+  <text x="340" y="311" text-anchor="middle" font-size="12" fill="#52514e">agent 10 - MWh per year</text>
+
+  <rect x="480" y="264" width="168" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="564" y="292" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Grid Connection</text>
+  <text x="564" y="311" text-anchor="middle" font-size="12" fill="#52514e">agent 6 - substation</text>
+
+  <rect x="716" y="264" width="168" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="800" y="292" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Permitting Risk</text>
+  <text x="800" y="311" text-anchor="middle" font-size="12" fill="#52514e">agent 9 - zoning, risk</text>
+
+  <!-- the packet dict -->
+  <rect x="36" y="384" width="624" height="40" rx="8" fill="#e8f7f1" stroke="#1baf7a" stroke-width="1.5"/>
+  <text x="348" y="409" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#0b0b0b">packet: site, land, yield_forecast, grid, permitting, financials, community, email</text>
+
+  <!-- output -->
+  <rect x="716" y="372" width="168" height="64" rx="8" fill="#ffffff" stroke="#c3c2b7" stroke-width="1.25"/>
+  <text x="800" y="400" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">React UI</text>
+  <text x="800" y="419" text-anchor="middle" font-size="12" fill="#52514e">packet view, PDF</text>
+
+  <!-- lookups write into the packet -->
+  <line x1="120" y1="328" x2="120" y2="384" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="130" y="361" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">land</text>
+  <line x1="340" y1="328" x2="340" y2="384" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="350" y="361" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">yield_forecast</text>
+  <line x1="564" y1="328" x2="564" y2="384" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="574" y="361" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">grid</text>
+  <polyline points="800,328 800,356 624,356 624,384" fill="none" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="712" y="349" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">permitting</text>
+
+  <!-- packet to the UI -->
+  <line x1="660" y1="404" x2="716" y2="404" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="688" y="394" text-anchor="middle" font-size="12" fill="#52514e">SSE</text>
+
+  <!-- agents that read the packet -->
+  <rect x="100" y="480" width="168" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="184" y="508" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Financial Model</text>
+  <text x="184" y="527" text-anchor="middle" font-size="12" fill="#52514e">agent 7 - capex, IRR</text>
+
+  <rect x="420" y="480" width="168" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="504" y="508" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Outreach Email</text>
+  <text x="504" y="527" text-anchor="middle" font-size="12" fill="#52514e">agent 8 - 3 emails</text>
+
+  <line x1="173" y1="424" x2="173" y2="480" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="163" y="457" text-anchor="end" font-size="12" fill="#52514e">acreage, yield, cost</text>
+  <line x1="195" y1="480" x2="195" y2="424" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="205" y="457" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">financials</text>
+
+  <line x1="493" y1="424" x2="493" y2="480" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="483" y="457" text-anchor="end" font-size="12" fill="#52514e">land, grid, financials</text>
+  <line x1="515" y1="480" x2="515" y2="424" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="525" y="457" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">email</text>
+
+  <!-- legend -->
+  <rect x="36" y="572" width="14" height="14" rx="3" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="58" y="584" font-size="12" fill="#52514e">agent (repo code)</text>
+  <rect x="180" y="572" width="14" height="14" rx="3" fill="#e8f7f1" stroke="#1baf7a" stroke-width="1.5"/>
+  <text x="202" y="584" font-size="12" fill="#52514e">state</text>
+</svg>
