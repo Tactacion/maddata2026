@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Overview: the React UI posts a query or a chosen site to the Flask routes and gets a session id back. The routes spawn a thread that runs the agents. The agents call LLM APIs and data APIs, read and write a cache that can sit on Redis, and emit events into per-session queues that reach the UI over SSE. The UI can post a finished packet back and gets a PDF.">
+  <title>arcline overview: browser, Flask backend and outside services</title>
+  <desc>Left: the React UI in the browser. Middle: the Flask backend with its API routes, agent threads, SSE queues, cache and PDF builder. Right: LLM APIs, data APIs and an optional Redis.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#52514e"/>
+    </marker>
+  </defs>
+
+  <!-- background card -->
+  <rect x="0.5" y="0.5" width="919" height="439" rx="10" fill="#fcfcfb" stroke="#e1e0d9"/>
+
+  <!-- group panel: the Flask process -->
+  <rect x="268" y="44" width="400" height="352" rx="10" fill="#f9f9f7" stroke="#e1e0d9"/>
+  <text x="284" y="66" font-size="12" fill="#898781">Flask backend, port 5001</text>
+
+  <!-- browser side -->
+  <text x="36" y="66" font-size="12" fill="#898781">browser, port 3000</text>
+  <rect x="36" y="84" width="136" height="288" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="104" y="222" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">React UI</text>
+  <text x="104" y="241" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">frontend/src</text>
+
+  <!-- backend column 1 -->
+  <rect x="284" y="84" width="152" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="360" y="112" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">API routes</text>
+  <text x="360" y="131" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">app.py</text>
+
+  <rect x="284" y="196" width="152" height="64" rx="8" fill="#e8f7f1" stroke="#1baf7a" stroke-width="1.5"/>
+  <text x="360" y="224" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">SSE queues</text>
+  <text x="360" y="243" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">sse_manager.py</text>
+
+  <rect x="284" y="308" width="152" height="64" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="360" y="336" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">PDF builder</text>
+  <text x="360" y="355" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">pdf_generator.py</text>
+
+  <!-- backend column 2 -->
+  <rect x="500" y="84" width="152" height="176" rx="8" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="576" y="166" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Agent threads</text>
+  <text x="576" y="185" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">agents/*.py</text>
+
+  <rect x="500" y="308" width="152" height="64" rx="8" fill="#e8f7f1" stroke="#1baf7a" stroke-width="1.5"/>
+  <text x="576" y="336" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Cache</text>
+  <text x="576" y="355" text-anchor="middle" font-size="12" font-family="Menlo, Consolas, monospace" fill="#52514e">utils/cache.py</text>
+
+  <!-- outside the repo -->
+  <rect x="744" y="84" width="152" height="64" rx="8" fill="#fdf0ea" stroke="#eb6834" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="820" y="112" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">LLM APIs</text>
+  <text x="820" y="131" text-anchor="middle" font-size="12" fill="#52514e">Kimi, Gemini, Claude</text>
+
+  <rect x="744" y="196" width="152" height="64" rx="8" fill="#fdf0ea" stroke="#eb6834" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="820" y="224" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Data APIs</text>
+  <text x="820" y="243" text-anchor="middle" font-size="12" fill="#52514e">5 lookup services</text>
+
+  <rect x="744" y="308" width="152" height="64" rx="8" fill="#fdf0ea" stroke="#eb6834" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="820" y="336" text-anchor="middle" font-size="14" font-weight="600" fill="#0b0b0b">Redis</text>
+  <text x="820" y="355" text-anchor="middle" font-size="12" fill="#52514e">optional</text>
+
+  <!-- browser <-> routes -->
+  <line x1="172" y1="106" x2="284" y2="106" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="220" y="96" text-anchor="middle" font-size="12" fill="#52514e">query / site</text>
+  <line x1="284" y1="128" x2="172" y2="128" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="220" y="145" text-anchor="middle" font-size="12" fill="#52514e">session_id</text>
+
+  <!-- routes -> threads -> queues -> browser -->
+  <line x1="436" y1="116" x2="500" y2="116" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="468" y="106" text-anchor="middle" font-size="12" fill="#52514e">spawns</text>
+  <line x1="500" y1="228" x2="436" y2="228" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="468" y="218" text-anchor="middle" font-size="12" fill="#52514e">emit</text>
+  <line x1="284" y1="228" x2="172" y2="228" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="220" y="218" text-anchor="middle" font-size="12" fill="#52514e">SSE events</text>
+
+  <!-- threads <-> outside -->
+  <line x1="652" y1="106" x2="744" y2="106" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="706" y="96" text-anchor="middle" font-size="12" fill="#52514e">prompts</text>
+  <line x1="744" y1="128" x2="652" y2="128" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="706" y="145" text-anchor="middle" font-size="12" fill="#52514e">replies</text>
+
+  <line x1="652" y1="218" x2="744" y2="218" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="706" y="208" text-anchor="middle" font-size="12" fill="#52514e">lookups</text>
+  <line x1="744" y1="240" x2="652" y2="240" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="706" y="257" text-anchor="middle" font-size="12" fill="#52514e">results</text>
+
+  <!-- threads -> cache -> redis -->
+  <line x1="576" y1="260" x2="576" y2="308" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="586" y="288" font-size="12" fill="#52514e">get / set</text>
+  <line x1="652" y1="340" x2="744" y2="340" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="706" y="330" text-anchor="middle" font-size="12" fill="#52514e">when up</text>
+
+  <!-- browser <-> pdf -->
+  <line x1="172" y1="330" x2="284" y2="330" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="220" y="320" text-anchor="middle" font-size="12" fill="#52514e">packet</text>
+  <line x1="284" y1="352" x2="172" y2="352" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="220" y="369" text-anchor="middle" font-size="12" fill="#52514e">PDF</text>
+
+  <!-- legend -->
+  <rect x="36" y="408" width="14" height="14" rx="3" fill="#eaf3fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="58" y="420" font-size="12" fill="#52514e">repo code</text>
+  <rect x="136" y="408" width="14" height="14" rx="3" fill="#e8f7f1" stroke="#1baf7a" stroke-width="1.5"/>
+  <text x="158" y="420" font-size="12" fill="#52514e">state</text>
+  <rect x="210" y="408" width="14" height="14" rx="3" fill="#fdf0ea" stroke="#eb6834" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <text x="232" y="420" font-size="12" fill="#52514e">outside the repo</text>
+  <line x1="344" y1="415" x2="380" y2="415" stroke="#52514e" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="390" y="420" font-size="12" fill="#52514e">optional path</text>
+</svg>
