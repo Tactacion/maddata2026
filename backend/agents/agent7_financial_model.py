@@ -159,10 +159,14 @@ def _calculate_irr(initial_investment: float, annual_cashflow: float, project_li
     for _ in range(100):
         mid = (lo + hi) / 2
         npv = sum(annual_cashflow / (1 + mid) ** t for t in range(1, project_life + 1)) - initial_investment
+        prev = (lo, hi)
         if npv > 0:
             lo = mid
         else:
             hi = mid
+        # opt: stop once lo/hi stop changing - later passes only redo the same npv sum (doubles settle after ~60 of the 100)
+        if (lo, hi) == prev:
+            break
     return round((lo + hi) / 2 * 100, 1)
 
 
