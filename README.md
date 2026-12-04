@@ -121,3 +121,24 @@ GET/POST /mcp/land-ownership  — MCP Server 2
 ---
 
 *Built at MadData 2026 — 36-hour hackathon*
+
+## Running the tests
+
+```bash
+cd backend
+pip install pytest requests
+python -m pytest tests
+```
+
+No Redis server, API keys or network are needed: the cache is forced to its in-memory backend.
+
+**Covered:** `utils/cache.py` (key determinism and collisions, round trip, TTL expiry, permanent entries),
+`utils/sse_manager.py` (SSE wire format, multi-line payloads, stream termination, heartbeats, queue limits) and
+`agents/agent7_financial_model.py` (NPV, IRR and payback against hand-computed values; the full model for a known site).
+
+**Known bugs, pinned as strict `xfail`:**
+- Payback uses `round()`, so 2.4 years reports Year 2.
+- An explicit grid cost of 0 is replaced by the defaults (`or`).
+- The financial-model cache key ignores county, yields and grid costs, so a second call can return another site's numbers.
+
+**Not covered:** the other nine agents (LLM, Earth Engine and HTTP wrappers), `pdf_generator.py`, the Flask app and the frontend.
